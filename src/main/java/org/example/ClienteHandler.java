@@ -94,7 +94,7 @@ public class ClienteHandler extends Thread {
      *   - "user": solo clientes user
      *   - "mod": todos (usuarios + staff)
      */
-    private void enviarMensajeGlobal(String msg, String tag) {
+    /*private void enviarMensajeGlobal(String msg, String tag) {
         synchronized (clientes) { // evitar problemas de concurrencia
             for (ClienteHandler c : clientes) {
 
@@ -107,5 +107,35 @@ public class ClienteHandler extends Thread {
                 c.out.println(msg);
             }
         }
+    }*/
+    /**
+     * enviarMensajeGlobal
+     * --------------------
+     * Envía un mensaje según el tag:
+     *  tag = "user" → SOLO clientes tipo user
+     *  tag = "mod"  → SOLO mods y admins
+     */
+    private void enviarMensajeGlobal(String msg, String tag) {
+        synchronized (clientes) {
+            for (ClienteHandler c : clientes) {
+
+                if (tag.equals("user")) {
+                    // Solo los users ven el chat de users
+                    if (c.tipo.equals("user")) {
+                        c.out.println(msg);
+                    }
+                    continue;
+                }
+
+                if (tag.equals("mod")) {
+                    // Solo el staff ve el chat del staff
+                    if (c.tipo.equals("mod") || c.tipo.equals("admin")) {
+                        c.out.println(msg);
+                    }
+                    continue;
+                }
+            }
+        }
     }
+
 }
